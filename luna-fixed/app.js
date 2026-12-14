@@ -1030,6 +1030,9 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
       activeSpeech.audioContext?.close().catch(() => { });
       activeSpeech = null;
     }
+    if (window.LunaAndroid?.stopSpeaking) {
+      try { window.LunaAndroid.stopSpeaking(); } catch {}
+    }
     window.speechSynthesis?.cancel();
     animeAvatar.speakLipSync(false);
     updateVoiceControls();
@@ -1104,6 +1107,17 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
   };
 
   function speakWithLocalFallback(text, language, emotion = "neutral") {
+    if (window.LunaAndroid?.speak) {
+      try {
+        if (window.LunaAndroid.speak(text, language === "ta" ? "ta" : "en")) {
+          animeAvatar.speakLipSync(0.5);
+          updateVoiceControls();
+          return true;
+        }
+      } catch {
+        // Fall back to Web Speech API
+      }
+    }
     const voice = getLocalSpeechVoice(language);
     if (!window.speechSynthesis || !window.SpeechSynthesisUtterance || !voice) {
       return false;

@@ -30,6 +30,12 @@ jobs:
           npm test
           npx cap sync android
 
+      - name: Clone llama.cpp for Android NDK
+        run: |
+          if [ ! -d "android/app/src/main/cpp/llama.cpp" ]; then
+            git clone --depth 1 https://github.com/ggml-org/llama.cpp.git android/app/src/main/cpp/llama.cpp
+          fi
+
       - name: Build Android Debug APK
         working-directory: android
         run: |

@@ -227,6 +227,24 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
 
   async function checkModel() {
     if (document.hidden) return;
+    if (window.LunaAndroid?.getModelStatus) {
+      try {
+        const nativeSt = JSON.parse(window.LunaAndroid.getModelStatus());
+        if (nativeSt.ready) {
+          state.models = [{ name: nativeSt.modelName || defaultModelName, size: 0 }];
+          state.selectedModel = state.models[0].name;
+          state.ollamaOnline = true;
+          state.modelReady = true;
+          renderModelOptions();
+          updateModelStatus();
+          return;
+        }
+        if (nativeSt.loading) {
+          setStatus("checking", translations[state.language].checking);
+          return;
+        }
+      } catch {}
+    }
     setStatus("checking", translations[state.language].checking);
     try {
       const response = await fetch(ollamaApiUrl("/api/tags"), { signal: AbortSignal.timeout(5000) });
@@ -816,13 +834,6 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
         }
       };
       if (!activeVisionModel) requestBody.format = "json";
-      const response = await fetch(ollamaApiUrl("/api/chat"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/x-ndjson" },
-        signal: controller.signal,
-        body: JSON.stringify(requestBody)
-      });
-
       const assistantIndex = state.messages.length - 1;
       const assistantText = $("#messages").querySelector(`[data-index="${assistantIndex}"] .message-text`);
       const speaker = state.voiceReplies ? createStreamingSpeaker(state.language) : null;
@@ -836,7 +847,7 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
           item.setAttribute("aria-pressed", String(item.dataset.emotion === emotion));
         });
       };
-      await readOllamaStream(response, (token) => {
+      const handleStreamToken = (token) => {
         rawResponse += token;
         if (pendingReplyFrame) return;
         pendingReplyFrame = requestAnimationFrame(() => {
@@ -861,7 +872,46 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
           }
           if (speaker && partialReply) speaker.feed(partialReply, appliedLiveReaction.split(":")[0] || "neutral");
         });
-      }, controller.signal, translations[state.language].streamFailed);
+      };
+
+      const useNativeAndroid = Boolean(
+        window.LunaAndroid?.generateChat &&
+        !activeVisionModel &&
+        (() => {
+          try { return JSON.parse(window.LunaAndroid.getModelStatus()).ready; } catch { return false; }
+        })()
+      );
+
+      if (useNativeAndroid) {
+        await new Promise((resolve) => {
+          const onAbort = () => {
+            try { window.LunaAndroid.abortGeneration(); } catch {}
+          };
+          controller.signal.addEventListener("abort", onAbort, { once: true });
+          window.__lunaNativeToken = (tok) => handleStreamToken(tok);
+          window.__lunaNativeDone = (finalText) => {
+            controller.signal.removeEventListener("abort", onAbort);
+            window.__lunaNativeToken = null;
+            window.__lunaNativeDone = null;
+            if (!rawResponse && typeof finalText === "string") rawResponse = finalText;
+            resolve();
+          };
+          window.LunaAndroid.generateChat(
+            JSON.stringify(history),
+            requestBody.options.num_predict,
+            requestBody.options.temperature,
+            requestBody.options.repeat_penalty
+          );
+        });
+      } else {
+        const response = await fetch(ollamaApiUrl("/api/chat"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/x-ndjson" },
+          signal: controller.signal,
+          body: JSON.stringify(requestBody)
+        });
+        await readOllamaStream(response, handleStreamToken, controller.signal, translations[state.language].streamFailed);
+      }
       if (pendingReplyFrame) cancelAnimationFrame(pendingReplyFrame);
       let parsedResponse = parseEmotionResponse(rawResponse, translations[state.language].noJsonReply, userMessage.content);
       const recentAssistantReplies = conversationMessages
@@ -1758,6 +1808,7 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
     }
     animeAvatar.setEnabled(!document.hidden && !isChat);
   });
+  window.addEventListener("luna-native-model-status", () => checkModel());
   checkModel();
   window.setInterval(checkModel, 15000);
   document.addEventListener("visibilitychange", () => {

@@ -157,12 +157,22 @@ export function initializeStudioControls(avatar, storage) {
     syncNowBtn.disabled = true;
     if (syncStatusEl) syncStatusEl.textContent = "Syncing DuckDuckGo news…";
     try {
-      const res = await fetch("./api/news/sync", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ force: true, userApproved: true, grantPermission: true, delayMs: 1200 })
-      });
-      if (res.ok) renderNewsStatus(await res.json());
+      if (window.LunaAndroid?.syncNewsNative) {
+        const raw = window.LunaAndroid.syncNewsNative();
+        const parsed = JSON.parse(raw || "{}");
+        renderNewsStatus({
+          lastSyncDate: parsed.lastSyncDate,
+          categories: parsed.categories || {},
+          settings: {}
+        });
+      } else {
+        const res = await fetch("./api/news/sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ force: true, userApproved: true, grantPermission: true, delayMs: 1200 })
+        });
+        if (res.ok) renderNewsStatus(await res.json());
+      }
     } catch {
       if (syncStatusEl) syncStatusEl.textContent = "Sync failed (check internet).";
     } finally {
@@ -216,6 +226,29 @@ export function initializeStudioControls(avatar, storage) {
   });
 
   fetch("./api/tamil-learn/status").then((r) => (r.ok ? r.json() : null)).then(renderTamilLearnStatus).catch(() => {});
+
+  const androidModelCard = document.querySelector("#android-model-card");
+  const pickGgufBtn = document.querySelector("#pick-gguf-btn");
+  const ggufModelStatus = document.querySelector("#gguf-model-status");
+
+  function renderNativeModelStatus(st) {
+    if (!st || !ggufModelStatus) return;
+    if (st.loading) ggufModelStatus.textContent = "Loading .gguf model into memory…";
+    else if (st.ready) ggufModelStatus.textContent = `Loaded: ${st.modelName}`;
+    else ggufModelStatus.textContent = "No .gguf loaded. Tap above to pick from Downloads.";
+  }
+
+  if (window.LunaAndroid && androidModelCard) {
+    androidModelCard.hidden = false;
+    try {
+      renderNativeModelStatus(JSON.parse(window.LunaAndroid.getModelStatus()));
+    } catch {}
+    pickGgufBtn?.addEventListener("click", () => window.LunaAndroid.pickModelFile());
+    window.__lunaNativeModelStatus = (st) => {
+      renderNativeModelStatus(st);
+      window.dispatchEvent(new CustomEvent("luna-native-model-status", { detail: st }));
+    };
+  }
 
   applySettings();
   return {

@@ -593,7 +593,7 @@ function createRoomShell(group) {
   const windowRig = createRealisticWindow(group, -0.05, 1.65, 0.07);
   createRealisticBed(group, -1.8, 1.55);
   createRealisticCupboard(group, -1.78, 0.38);
-  const wallClock = createWallClock(group, 1.38, 1.98, 0.08);
+  const wallClock = createWallClock(group, 1.12, 2.02, 0.08);
 
   const cord = new THREE.Mesh(
     new THREE.CylinderGeometry(0.008, 0.008, 0.35, 8),

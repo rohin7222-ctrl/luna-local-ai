@@ -432,8 +432,8 @@ body { background: var(--page); }
   .avatar-stage { border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line)); border-radius: 19px; }
   .stage-status { top: 8px; left: 9px; padding: 6px 9px; font-size: 8px; }
   .stage-caption { right: 10px; bottom: 9px; left: 10px; font-size: 7px; letter-spacing: 1px; }
-  .chat-panel { border: 1px solid color-mix(in srgb, var(--accent) 19%, var(--line)); border-radius: 19px; }
-  .conversation { padding: 7px 9px 3px; }
+  .chat-panel { display: flex; flex-direction: column; min-height: 0; border: 1px solid color-mix(in srgb, var(--accent) 19%, var(--line)); border-radius: 19px; }
+  .conversation { flex: 1 1 auto; min-height: 0; padding: 7px 9px 3px; }
   .welcome-orbit { display: none; }
   .welcome { justify-content: center; padding: 3px 0; }
   .eyebrow { margin-bottom: 7px; }
@@ -442,7 +442,7 @@ body { background: var(--page); }
   .suggestions { gap: 4px; }
   .suggestion { min-height: 34px; padding: 4px 8px; border-radius: 9px; font-size: 10px; }
   .suggestion-icon { font-size: 13px; }
-  .composer-area { padding: 4px 7px max(7px, env(safe-area-inset-bottom)); }
+  .composer-area { margin-top: auto; padding: 6px 10px max(6px, env(safe-area-inset-bottom)); }
   .composer { padding: 7px; }
   .composer-input-row textarea { font-size: 12px; }
   .composer-hint { font-size: 8px; }

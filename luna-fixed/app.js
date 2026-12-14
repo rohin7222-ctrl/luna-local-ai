@@ -885,6 +885,8 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
       );
 
       if (useNativeAndroid) {
+        const compactHistory = history.length > 5 ? [history[0], ...history.slice(-4)] : history;
+        const mobileMaxTokens = Math.min(requestBody.options.num_predict, effectiveAiMode === "high" ? 128 : 84);
         await new Promise((resolve) => {
           const onAbort = () => {
             try { window.LunaAndroid.abortGeneration(); } catch {}
@@ -899,8 +901,8 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
             resolve();
           };
           window.LunaAndroid.generateChat(
-            JSON.stringify(history),
-            requestBody.options.num_predict,
+            JSON.stringify(compactHistory),
+            mobileMaxTokens,
             requestBody.options.temperature,
             requestBody.options.repeat_penalty
           );

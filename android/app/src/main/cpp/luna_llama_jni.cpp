@@ -42,7 +42,8 @@ Java_com_luna_localai_LlamaEngine_nativeLoadModel(
     }
 
     llama_context_params cparams = llama_context_default_params();
-    cparams.n_ctx = n_ctx > 0 ? n_ctx : 1536;
+    cparams.n_ctx = n_ctx > 0 ? n_ctx : 1024;
+    cparams.n_batch = 256;
     cparams.n_threads = n_threads > 0 ? n_threads : 4;
     cparams.n_threads_batch = cparams.n_threads;
 
@@ -126,7 +127,27 @@ Java_com_luna_localai_LlamaEngine_nativeGenerate(
     jmethodID on_token_id = cb_cls ? env->GetMethodID(cb_cls, "onToken", "(Ljava/lang/String;)V") : nullptr;
 
     std::string output;
-    int limit = max_tokens > 0 ? max_tokens : 140;
+    std::string utf8_pending;
+    auto is_valid_utf8 = [](const std::string & s) -> bool {
+        size_t i = 0;
+        while (i < s.size()) {
+            unsigned char c = (unsigned char)s[i];
+            size_t len = 0;
+            if (c < 0x80) len = 1;
+            else if ((c & 0xE0) == 0xC0) len = 2;
+            else if ((c & 0xF0) == 0xE0) len = 3;
+            else if ((c & 0xF8) == 0xF0) len = 4;
+            else return false;
+            if (i + len > s.size()) return false;
+            for (size_t j = 1; j < len; ++j) {
+                if (((unsigned char)s[i + j] & 0xC0) != 0x80) return false;
+            }
+            i += len;
+        }
+        return true;
+    };
+
+    int limit = max_tokens > 0 ? max_tokens : 96;
     for (int i = 0; i < limit; ++i) {
         if (g_abort_flag.load()) break;
 
@@ -138,12 +159,14 @@ Java_com_luna_localai_LlamaEngine_nativeGenerate(
         if (n > 0) {
             std::string piece(buf, n);
             output += piece;
-            if (callback && on_token_id) {
-                jstring j_piece = env->NewStringUTF(piece.c_str());
+            utf8_pending += piece;
+            if (is_valid_utf8(utf8_pending) && callback && on_token_id) {
+                jstring j_piece = env->NewStringUTF(utf8_pending.c_str());
                 if (j_piece) {
                     env->CallVoidMethod(callback, on_token_id, j_piece);
                     env->DeleteLocalRef(j_piece);
                 }
+                utf8_pending.clear();
             }
         }
 
@@ -153,5 +176,6 @@ Java_com_luna_localai_LlamaEngine_nativeGenerate(
 
     llama_sampler_free(smpl);
     if (cb_cls) env->DeleteLocalRef(cb_cls);
+    if (!is_valid_utf8(output)) output.clear();
     return env->NewStringUTF(output.c_str());
 }

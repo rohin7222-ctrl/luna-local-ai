@@ -887,18 +887,30 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
       if (useNativeAndroid) {
         const compactHistory = history.length > 5 ? [history[0], ...history.slice(-4)] : history;
         const mobileMaxTokens = Math.min(requestBody.options.num_predict, effectiveAiMode === "high" ? 128 : 84);
-        await new Promise((resolve) => {
-          const onAbort = () => {
-            try { window.LunaAndroid.abortGeneration(); } catch {}
-          };
-          controller.signal.addEventListener("abort", onAbort, { once: true });
-          window.__lunaNativeToken = (tok) => handleStreamToken(tok);
-          window.__lunaNativeDone = (finalText) => {
+        await new Promise((resolve, reject) => {
+          let settled = false;
+          const finish = (err) => {
+            if (settled) return;
+            settled = true;
             controller.signal.removeEventListener("abort", onAbort);
             window.__lunaNativeToken = null;
             window.__lunaNativeDone = null;
+            if (err) reject(err);
+            else resolve();
+          };
+          const onAbort = () => {
+            try { window.LunaAndroid.abortGeneration(); } catch {}
+            finish(new DOMException("Aborted", "AbortError"));
+          };
+          if (controller.signal.aborted) {
+            onAbort();
+            return;
+          }
+          controller.signal.addEventListener("abort", onAbort, { once: true });
+          window.__lunaNativeToken = (tok) => handleStreamToken(tok);
+          window.__lunaNativeDone = (finalText) => {
             if (!rawResponse && typeof finalText === "string") rawResponse = finalText;
-            resolve();
+            finish(null);
           };
           window.LunaAndroid.generateChat(
             JSON.stringify(compactHistory),

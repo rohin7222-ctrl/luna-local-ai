@@ -429,6 +429,7 @@ body { background: var(--page); }
   .stage-toggle { min-width: 36px; width: auto; padding-inline: 8px; }
   .language-button { min-width: 30px; min-height: 25px; padding-inline: 6px; }
   .workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 55fr) minmax(0, 45fr); gap: 8px; padding: 8px 9px max(8px, env(safe-area-inset-bottom)); }
+  .app-shell[data-view="chat"] .workspace { grid-template-rows: minmax(0, 1fr); }
   .avatar-stage { border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line)); border-radius: 19px; }
   .stage-status { top: 8px; left: 9px; padding: 6px 9px; font-size: 8px; }
   .stage-caption { right: 10px; bottom: 9px; left: 10px; font-size: 7px; letter-spacing: 1px; }

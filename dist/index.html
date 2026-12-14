@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0c12">
+    <meta name="description" content="Luna is your private, bilingual personal assistant, powered by a local Qwen model.">
+    <title>Luna — Personal Assistant</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon-DPH_ftGE.svg">
+    <script type="module" crossorigin src="./assets/index-B5nk2QBg.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-sv3GVmwc.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Luna home">
+          <span class="brand-mark brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M14.8 4.6a7.4 7.4 0 1 0 4.6 13.2A6.2 6.2 0 0 1 14.8 4.6Z" fill="currentColor" opacity="0.95"/><path d="M17.5 4.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" fill="currentColor"/></svg>
+          </span>
+          <span>Luna<span class="brand-period">.</span></span>
+          <span class="brand-caption" data-i18n="localAi">LOCAL AI</span>
+        </a>
+        <div class="topbar-actions">
+          <div class="connection" aria-live="polite">
+            <span class="connection-dot" id="connection-dot"></span>
+            <span id="connection-label" data-i18n="checking">Checking model...</span>
+          </div>
+          <button type="button" class="icon-button stage-toggle" id="stage-toggle" aria-label="Switch to chat-only mode" title="Switch 3D stage and chat view">
+            <span data-i18n="stage3d">3D</span>
+          </button>
+          <button type="button" class="icon-button" id="studio-toggle" aria-label="Open 3D studio settings" title="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg>
+          </button>
+          <button type="button" class="icon-button" id="theme-toggle" aria-label="Switch color theme" title="Switch color theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"></path></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace" id="workspace">
+        <section class="avatar-stage" id="avatar-stage" aria-label="Luna 3D companion">
+          <canvas id="anime-canvas" aria-label="Animated 3D Luna"></canvas>
+          <div class="stage-vignette" aria-hidden="true"></div>
+          <div class="stage-caption">
+            <span class="stage-caption-emotion" id="anime-emotion">RELAX</span>
+          </div>
+        </section>
+        <div class="chat-panel" id="chat-panel">
+          <section class="conversation" aria-label="Luna conversation">
+            <div class="welcome" id="welcome">
+              <div class="welcome-orbit" aria-hidden="true">
+                <div class="orbit orbit-one"></div>
+                <div class="orbit orbit-two"></div>
+                <div class="orbit-core"><span class="brand-mark brand-mark-large"><span></span><span></span><span></span></span></div>
+                <span class="orbit-star star-one"></span><span class="orbit-star star-two"></span><span class="orbit-star star-three"></span>
+              </div>
+              <p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="privateByDesign">PRIVATE BY DESIGN</span><span class="eyebrow-line"></span></p>
+              <h1 id="welcome-title" data-i18n="welcomeTitle">Your personal assistant,<br><span>right here with you.</span></h1>
+              <p class="welcome-copy" data-i18n="welcomeCopy">Plan your day, brainstorm ideas, or draft a message. Chat in English or Tamil; your conversation stays on this device.</p>
+              <div class="suggestions" aria-label="Try asking">
+                <button type="button" class="suggestion" data-prompt-en="Help me plan my day around these priorities:" data-prompt-ta="இந்த முன்னுரிமைகளுக்கு ஏற்ப என் நாளைத் திட்டமிட உதவு:">
+                  <span class="suggestion-icon">✳</span><span data-i18n="suggestionOne">Help me plan my day</span><span class="suggestion-arrow">↗</span>
+                </button>
+                <button type="button" class="suggestion" data-prompt-en="Help me write a friendly reply to this message:" data-prompt-ta="இந்தச் செய்திக்கு நட்பான பதில் எழுத உதவு:">
+                  <span class="suggestion-icon">⌁</span><span data-i18n="suggestionTwo">Draft a thoughtful reply</span><span class="suggestion-arrow">↗</span>
+                </button>
+                <button type="button" class="suggestion" data-prompt-en="Suggest a simple weekend plan based on things I enjoy." data-prompt-ta="எனக்குப் பிடித்த விஷயங்களுக்கு ஏற்ப எளிய வார இறுதித் திட்டம் சொல்லு.">
+                  <span class="suggestion-icon">✎</span><span data-i18n="suggestionThree">Brainstorm a weekend plan</span><span class="suggestion-arrow">↗</span>
+                </button>
+              </div>
+            </div>
+            <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Chat messages"></div>
+            <div class="news-permission-banner" id="news-permission-banner" hidden>
+              <span id="news-permission-text">Allow Luna to sync today's DuckDuckGo news in the background?</span>
+              <div class="news-permission-actions">
+                <button type="button" class="news-allow-btn" id="news-allow-btn">Allow</button>
+                <button type="button" class="news-skip-btn" id="news-skip-btn">Later</button>
+              </div>
+            </div>
+            <div class="error-banner" id="error-banner" role="alert" hidden></div>
+          </section>
+
+          <section class="composer-area" aria-label="Message Luna">
+            <form class="composer" id="chat-form">
+              <label class="visually-hidden" for="message-input" data-i18n="messageLabel">Message Luna</label>
+              <div class="composer-input-row">
+                <div class="attach-picker" id="attach-picker">
+                  <button type="button" class="attach-button" id="attach-button" aria-label="Attach photos, videos, or files" title="Attach photos, videos, or files" aria-expanded="false" aria-haspopup="menu"><span aria-hidden="true">+</span></button>
+                  <div class="attach-menu" id="attach-menu" role="menu" hidden>
+                    <button type="button" class="attach-menu-item" role="menuitem" data-attach-kind="photo">
+                      <span class="attach-menu-icon" aria-hidden="true">🖼</span>
+                      <span><strong>Photos</strong><small>PNG, JPG, WEBP, GIF, any image</small></span>
+                    </button>
+                    <button type="button" class="attach-menu-item" role="menuitem" data-attach-kind="video">
+                      <span class="attach-menu-icon" aria-hidden="true">🎬</span>
+                      <span><strong>Videos</strong><small>MP4, WEBM, MOV, MKV, any video</small></span>
+                    </button>
+                    <button type="button" class="attach-menu-item" role="menuitem" data-attach-kind="file">
+                      <span class="attach-menu-icon" aria-hidden="true">📄</span>
+                      <span><strong>Files</strong><small>PDF, DOCX, code, ZIP, any format</small></span>
+                    </button>
+                  </div>
+                </div>
+                <input id="photo-input" type="file" accept="image/*" multiple hidden>
+                <input id="video-input" type="file" accept="video/*" multiple hidden>
+                <input id="file-input" type="file" multiple hidden>
+                <button type="button" class="voice-input-button" id="voice-input-button" aria-label="Talk to Luna offline" title="Talk to Luna offline" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"></path></svg>
+                </button>
+                <textarea id="message-input" rows="1" maxlength="4000" placeholder="Message Luna..." data-i18n-placeholder="messagePlaceholder" enterkeyhint="send"></textarea>
+              </div>
+              <div class="attachment-tray" id="attachment-tray" hidden></div>
+              <p class="voice-status" id="voice-status" role="status" aria-live="polite" hidden></p>
+              <div class="composer-footer">
+                <span class="key-hint" data-i18n="sendHint">Enter to send</span>
+                <div class="composer-controls">
+                  <div class="ai-mode-picker" id="ai-mode-picker">
+                    <button type="button" class="ai-mode-button" id="ai-mode-button" aria-haspopup="menu" aria-expanded="false" title="AI Response Mode">
+                      <span class="ai-mode-dot" aria-hidden="true"></span>
+                      <span class="ai-mode-label" id="ai-mode-label">Auto</span>
+                      <span class="ai-mode-caret" aria-hidden="true">▾</span>
+                    </button>
+                    <div class="ai-mode-menu" id="ai-mode-menu" role="menu" hidden>
+                      <button type="button" class="ai-mode-option is-selected" role="menuitemradio" aria-checked="true" data-ai-mode="auto">
+                        <span class="ai-mode-opt-main"><strong>Auto</strong><small>Smart · adapts to prompt</small></span>
+                        <span class="ai-mode-check" aria-hidden="true">✓</span>
+                      </button>
+                      <button type="button" class="ai-mode-option" role="menuitemradio" aria-checked="false" data-ai-mode="lite">
+                        <span class="ai-mode-opt-main"><strong>Lite</strong><small>Fast · short replies</small></span>
+                        <span class="ai-mode-check" aria-hidden="true">✓</span>
+                      </button>
+                      <button type="button" class="ai-mode-option" role="menuitemradio" aria-checked="false" data-ai-mode="medium">
+                        <span class="ai-mode-opt-main"><strong>Medium</strong><small>Balanced · everyday chat</small></span>
+                        <span class="ai-mode-check" aria-hidden="true">✓</span>
+                      </button>
+                      <button type="button" class="ai-mode-option" role="menuitemradio" aria-checked="false" data-ai-mode="high">
+                        <span class="ai-mode-opt-main"><strong>High</strong><small>Deep · detailed answers</small></span>
+                        <span class="ai-mode-check" aria-hidden="true">✓</span>
+                      </button>
+                    </div>
+                  </div>
+                  <button type="button" class="stop-voice-button" id="stop-voice-button" hidden aria-label="Stop Luna's voice" title="Stop speaking">
+                    <span class="stop-voice-dot" aria-hidden="true"></span>
+                    <span>Stop voice</span>
+                  </button>
+                  <button type="button" class="voice-replies-button" id="voice-replies-button" aria-label="Enable offline voice replies" title="Enable offline voice replies" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"></path><path d="M17 9a5 5 0 0 1 0 6m2.5-8.5a8.5 8.5 0 0 1 0 11"></path></svg>
+                  </button>
+                  <button class="send-button" id="send-button" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"></path></svg></button>
+                  <button class="send-button stop-button" id="stop-button" type="button" aria-label="Stop generating" title="Stop generating" hidden><span></span></button>
+                </div>
+              </div>
+            </form>
+            <div class="below-composer">
+              <p class="fine-print" data-i18n="finePrint">A local model can make mistakes. Check important information.</p>
+              <button type="button" class="clear-button" id="clear-chat" data-i18n="clearChat">Clear chat</button>
+            </div>
+          </section>
+        </div>
+        <aside class="studio-drawer" id="studio-drawer" aria-label="3D Studio & Settings" hidden>
+          <header class="studio-header">
+            <div class="studio-title-wrap">
+              <span class="studio-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg></span>
+              <h2 data-i18n="studioTitle">Companion studio</h2>
+            </div>
+            <button type="button" class="studio-close" id="studio-close" aria-label="Close settings">×</button>
+          </header>
+          <div class="studio-content">
+            <section class="studio-card">
+              <p class="studio-section-title">General</p>
+              <div class="studio-field"><span>Language</span>
+                <div class="language-switch studio-lang-switch" role="group" aria-label="Language">
+                  <button type="button" class="language-button is-active" data-language="en" aria-pressed="true">EN</button>
+                  <button type="button" class="language-button" data-language="ta" aria-pressed="false">தமிழ்</button>
+                </div>
+              </div>
+            </section>
+            <section class="studio-card">
+              <p class="studio-section-title">3D Companion &amp; Performance</p>
+              <label class="studio-field"><span data-i18n="fpsLabel">Frame rate</span><select id="fps-cap"><option value="30" data-i18n="fpsBattery">30 FPS · battery friendly</option><option value="60" data-i18n="fpsDesktop">60 FPS · desktop</option></select></label>
+              <label class="studio-field"><span>3D Model Quality</span><select id="quality-preset"><option value="high">High · Crisp 1080p</option><option value="medium">Balanced · Medium</option><option value="low">Battery Saver · Low</option></select></label>
+              <label class="studio-field"><span data-i18n="framingLabel">Avatar framing</span><select id="avatar-framing"><option value="full" data-i18n="fullBody">Full body</option><option value="waist" data-i18n="waistUp">Waist up</option></select></label>
+              <label class="studio-toggle-row"><span class="studio-toggle-label">3D Shadows</span><input id="shadows-enabled" class="studio-toggle-input" type="checkbox" checked></label>
+              <label class="studio-toggle-row"><span class="studio-toggle-label" data-i18n="liteMode">Lite mode · hide 3D room</span><input id="lite-mode" class="studio-toggle-input" type="checkbox"></label>
+            </section>
+            <section class="studio-card">
+              <p class="studio-section-title">Daily DuckDuckGo News Sync</p>
+              <div class="studio-time-row">
+                <input id="news-sync-start" type="time" value="03:00" aria-label="Sync start time">
+                <span>to</span>
+                <input id="news-sync-end" type="time" value="06:00" aria-label="Sync end time">
+              </div>
+              <label class="studio-toggle-row"><span class="studio-toggle-label">Auto sync in background</span><input id="news-auto-sync" class="studio-toggle-input" type="checkbox" checked></label>
+              <button type="button" class="studio-sync-button" id="news-sync-now">Sync News Now (with permission)</button>
+              <p class="studio-sync-status" id="news-sync-status"></p>
+            </section>
+            <section class="studio-card">
+              <p class="studio-section-title">Tamil &amp; Tanglish Learning (Separate)</p>
+              <label class="studio-toggle-row"><span class="studio-toggle-label">Auto-learn Tamil &amp; Tanglish</span><input id="tamil-auto-learn" class="studio-toggle-input" type="checkbox"></label>
+              <button type="button" class="studio-sync-button" id="tamil-learn-now">Search &amp; Learn Tamil / Tanglish</button>
+              <p class="studio-sync-status" id="tamil-learn-status"></p>
+            </section>
+          </div>
+        </aside>
+      </main>
+    </div>
+    <div id="sr-status" class="visually-hidden" role="status" aria-live="polite"></div>
+  </body>
+</html>

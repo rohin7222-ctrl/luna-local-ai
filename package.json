@@ -1,0 +1,25 @@
+{
+  "name": "luna-local-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A lightweight bilingual local AI companion with an offline 3D avatar.",
+  "scripts": {
+    "start": "npm run build && node server.js",
+    "build": "vite build",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@huggingface/transformers": "^4.3.2",
+    "@pixiv/three-vrm": "^3.6.1",
+    "@pixiv/three-vrm-animation": "^3.6.1",
+    "mammoth": "^1.13.1",
+    "pdf-parse": "^2.4.5",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  }
+}

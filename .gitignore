@@ -1,0 +1,10 @@
+node_modules/
+models/*.gguf
+models/*.part
+models/piper/
+models/whisper-tiny/
+data/
+android/.gradle/
+android/app/build/
+android/build/
+.vscode/

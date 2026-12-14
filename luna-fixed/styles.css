@@ -419,7 +419,7 @@ body { background: var(--page); }
 .avatar-stage[data-lite="true"] { background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--accent) 15%, var(--panel)), var(--page) 75%); }
 @media (max-width: 767px) {
   .app-shell { overflow: hidden; }
-  .topbar { min-height: 58px; flex-basis: 58px; gap: 5px; padding-inline: 10px; }
+  .topbar { min-height: 58px; flex-basis: auto; gap: 5px; padding: max(8px, env(safe-area-inset-top)) 10px 8px; }
   .topbar-actions { gap: 5px; }
   .brand { gap: 5px; font-size: 19px; }
   .brand-caption { display: none; }

@@ -1,5 +1,6 @@
 package com.luna.localai
 
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
@@ -7,6 +8,7 @@ import android.provider.OpenableColumns
 import android.speech.tts.TextToSpeech
 import android.webkit.JavascriptInterface
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.WindowCompat
 import com.getcapacitor.BridgeActivity
 import org.json.JSONArray
 import org.json.JSONObject
@@ -39,6 +41,11 @@ class MainActivity : BridgeActivity(), TextToSpeech.OnInitListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, true)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = Color.parseColor("#0D0D17")
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = Color.parseColor("#0D0D17")
         tts = TextToSpeech(this, this)
         executor.execute {
             try {

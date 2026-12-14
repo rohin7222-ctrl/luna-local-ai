@@ -243,6 +243,8 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
           setStatus("checking", translations[state.language].checking);
           return;
         }
+        setStatus("error", state.language === "ta" ? "Settings-இல் .gguf model தேர்வு செய்" : "Pick .gguf in Settings");
+        return;
       } catch {}
     }
     setStatus("checking", translations[state.language].checking);

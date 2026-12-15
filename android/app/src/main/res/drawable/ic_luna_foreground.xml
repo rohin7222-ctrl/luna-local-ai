@@ -1,19 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Crescent Moon -->
+    <!-- Subtle Cosmic Halo -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M62.5,28.5 C46.2,28.5 33,41.7 33,58 C33,74.3 46.2,87.5 62.5,87.5 C69.8,87.5 76.5,84.8 81.6,80.4 C70.4,81.8 60.4,73.1 60.4,61.6 C60.4,51.2 68.8,42.7 79.2,42.7 C80.2,42.7 81.2,42.8 82.1,43 C77.1,34.3 70.3,28.5 62.5,28.5 Z" />
-    <!-- Primary Star -->
+        android:fillColor="#00000000"
+        android:strokeWidth="1.6"
+        android:strokeColor="#44E9D5FF"
+        android:pathData="M54,23 A31,31 0 1,1 53.9,23 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeWidth="1.1"
+        android:strokeColor="#33C4B5FD"
+        android:pathData="M28,62 A28,28 0 0,0 76,74" />
+
+    <!-- Soft Glow Behind Moon -->
+    <path
+        android:fillColor="#22FFFFFF"
+        android:pathData="M54,27 A27,27 0 1,1 53.9,27 Z" />
+
+    <!-- Sculpted Crescent Moon -->
+    <path android:pathData="M57.5,29.5 C42.8,29.5 31,41.3 31,56 C31,70.7 42.8,82.5 57.5,82.5 C64.2,82.5 70.3,80.0 75.0,75.9 C64.8,77.2 55.6,69.2 55.6,58.8 C55.6,49.3 63.3,41.6 72.8,41.6 C73.7,41.6 74.6,41.7 75.5,41.9 C70.9,34.4 64.6,29.5 57.5,29.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="31"
+                android:startY="29"
+                android:endX="75"
+                android:endY="82">
+                <item android:offset="0.0" android:color="#FFFFFF" />
+                <item android:offset="0.65" android:color="#F3E8FF" />
+                <item android:offset="1.0" android:color="#DDD6FE" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Primary Gold North Star -->
     <path
         android:fillColor="#FDE68A"
-        android:pathData="M74,26 L76.2,32.8 L83,35 L76.2,37.2 L74,44 L71.8,37.2 L65,35 L71.8,32.8 Z" />
-    <!-- Accent Sparkle -->
+        android:pathData="M71.5,26.5 L73.6,32.9 L80.0,35.0 L73.6,37.1 L71.5,43.5 L69.4,37.1 L63.0,35.0 L69.4,32.9 Z" />
+
+    <!-- Secondary Sparkles -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M84,48 L85.1,51.4 L88.5,52.5 L85.1,53.6 L84,57 L82.9,53.6 L79.5,52.5 L82.9,51.4 Z" />
+        android:pathData="M80.5,48.0 L81.6,51.2 L84.8,52.3 L81.6,53.4 L80.5,56.6 L79.4,53.4 L76.2,52.3 L79.4,51.2 Z" />
+    <path
+        android:fillColor="#E9D5FF"
+        android:pathData="M40.5,31.0 L41.2,33.0 L43.2,33.7 L41.2,34.4 L40.5,36.4 L39.8,34.4 L37.8,33.7 L39.8,33.0 Z" />
 </vector>

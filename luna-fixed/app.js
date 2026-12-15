@@ -885,8 +885,12 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
       );
 
       if (useNativeAndroid) {
-        const compactHistory = history.length > 5 ? [history[0], ...history.slice(-4)] : history;
-        const mobileMaxTokens = Math.min(requestBody.options.num_predict, effectiveAiMode === "high" ? 128 : 84);
+        const compactSystem = {
+          role: "system",
+          content: `You are Luna, a warm friendly companion. Reply in 1-2 short natural sentences (${replyInTamil ? "Tamil script" : replyInTanglish ? "Tanglish" : "English"}).`
+        };
+        const compactHistory = [compactSystem, ...history.slice(1).slice(-2)];
+        const mobileMaxTokens = Math.min(requestBody.options.num_predict, effectiveAiMode === "high" ? 96 : 64);
         await new Promise((resolve, reject) => {
           let settled = false;
           const finish = (err) => {

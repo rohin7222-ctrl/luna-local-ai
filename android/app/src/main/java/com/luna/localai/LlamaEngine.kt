@@ -47,9 +47,47 @@ class LlamaEngine {
         return false
     }
 
-    fun formatQwenChatPrompt(messagesJson: String): String {
+    fun formatChatPrompt(messagesJson: String): String {
         val arr = JSONArray(messagesJson)
+        val lowerName = loadedModelName.lowercase()
         val sb = StringBuilder()
+
+        if (lowerName.contains("llama")) {
+            sb.append("<|begin_of_text|>")
+            for (i in 0 until arr.length()) {
+                val obj = arr.getJSONObject(i)
+                val role = obj.optString("role", "user")
+                val content = obj.optString("content", "")
+                sb.append("<|start_header_id|>").append(role).append("<|end_header_id|>\n\n")
+                sb.append(content).append("<|eot_id|>")
+            }
+            sb.append("<|start_header_id|>assistant<|end_header_id|>\n\n")
+            return sb.toString()
+        }
+
+        if (lowerName.contains("gemma")) {
+            var sysPrefix = ""
+            for (i in 0 until arr.length()) {
+                val obj = arr.getJSONObject(i)
+                val role = obj.optString("role", "user")
+                val content = obj.optString("content", "")
+                if (role == "system") {
+                    sysPrefix = content + "\n\n"
+                    continue
+                }
+                val gemmaRole = if (role == "assistant") "model" else "user"
+                sb.append("<start_of_turn>").append(gemmaRole).append("\n")
+                if (gemmaRole == "user" && sysPrefix.isNotEmpty()) {
+                    sb.append(sysPrefix)
+                    sysPrefix = ""
+                }
+                sb.append(content).append("<end_of_turn>\n")
+            }
+            sb.append("<start_of_turn>model\n")
+            return sb.toString()
+        }
+
+        // Default ChatML: Qwen 2.5, Qwen 3, SmolLM2
         for (i in 0 until arr.length()) {
             val obj = arr.getJSONObject(i)
             val role = obj.optString("role", "user")
@@ -57,7 +95,10 @@ class LlamaEngine {
             sb.append("<|im_start|>").append(role).append("\n")
             sb.append(content).append("<|im_end|>\n")
         }
-        sb.append("<|im_start|>assistant\n<think>\n</think>\n")
+        sb.append("<|im_start|>assistant\n")
+        if (lowerName.contains("qwen3")) {
+            sb.append("<think>\n</think>\n")
+        }
         return sb.toString()
     }
 
@@ -69,7 +110,7 @@ class LlamaEngine {
         callback: TokenCallback?
     ): String {
         if (handle == 0L) return ""
-        val prompt = formatQwenChatPrompt(messagesJson)
+        val prompt = formatChatPrompt(messagesJson)
         return nativeGenerate(handle, prompt, maxTokens, temperature, repeatPenalty, callback)
     }
 

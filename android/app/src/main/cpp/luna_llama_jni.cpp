@@ -12,7 +12,8 @@
 struct LunaModelHandle {
     llama_model * model = nullptr;
     llama_context * ctx = nullptr;
-    int n_ctx = 1536;
+    int n_ctx = 1024;
+    std::vector<llama_token> last_tokens;
 };
 
 static std::atomic<bool> g_abort_flag{false};
@@ -106,13 +107,38 @@ Java_com_luna_localai_LlamaEngine_nativeGenerate(
         return env->NewStringUTF("");
     }
 
-    llama_memory_clear(llama_get_memory(handle->ctx), true);
-
-    llama_batch batch = llama_batch_get_one(tokens.data(), (int32_t)tokens.size());
-    if (llama_decode(handle->ctx, batch) != 0) {
-        LOGE("llama_decode failed on prompt");
-        return env->NewStringUTF("");
+    if ((int)tokens.size() + 64 >= handle->n_ctx) {
+        llama_memory_clear(llama_get_memory(handle->ctx), true);
+        handle->last_tokens.clear();
+        if ((int)tokens.size() > handle->n_ctx - 128) {
+            tokens.erase(tokens.begin(), tokens.end() - (handle->n_ctx - 128));
+        }
     }
+
+    size_t common_prefix = 0;
+    while (common_prefix < handle->last_tokens.size() &&
+           common_prefix + 1 < tokens.size() &&
+           handle->last_tokens[common_prefix] == tokens[common_prefix]) {
+        common_prefix++;
+    }
+
+    if (common_prefix == 0) {
+        llama_memory_clear(llama_get_memory(handle->ctx), true);
+    } else {
+        llama_memory_seq_rm(llama_get_memory(handle->ctx), 0, (llama_pos)common_prefix, -1);
+    }
+
+    const size_t batch_cap = 256;
+    for (size_t offset = common_prefix; offset < tokens.size(); offset += batch_cap) {
+        size_t chunk = std::min(batch_cap, tokens.size() - offset);
+        llama_batch batch = llama_batch_get_one(tokens.data() + offset, (int32_t)chunk);
+        if (llama_decode(handle->ctx, batch) != 0) {
+            LOGE("llama_decode failed on prompt");
+            handle->last_tokens.clear();
+            return env->NewStringUTF("");
+        }
+    }
+    handle->last_tokens = tokens;
 
     auto sparams = llama_sampler_chain_default_params();
     llama_sampler * smpl = llama_sampler_chain_init(sparams);
@@ -153,6 +179,7 @@ Java_com_luna_localai_LlamaEngine_nativeGenerate(
 
         llama_token new_token = llama_sampler_sample(smpl, handle->ctx, -1);
         if (llama_vocab_is_eog(vocab, new_token)) break;
+        handle->last_tokens.push_back(new_token);
 
         char buf[256];
         int n = llama_token_to_piece(vocab, new_token, buf, sizeof(buf), 0, true);

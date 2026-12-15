@@ -286,7 +286,7 @@ h1 span { color: var(--accent); }
   .composer-footer { gap: 6px; }
   .composer-controls { gap: 6px; }
   .voice-status { margin-left: 39px; }
-  .below-composer { gap: 6px; }
+  .below-composer { gap: 6px; margin-top: 2px; padding-top: 2px; }
 }
 
 :root { --page: #0b0c12; --accent: #a78bfa; }
@@ -428,7 +428,7 @@ body { background: var(--page); }
   .icon-button { width: 31px; height: 31px; }
   .stage-toggle { min-width: 36px; width: auto; padding-inline: 8px; }
   .language-button { min-width: 30px; min-height: 25px; padding-inline: 6px; }
-  .workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 55fr) minmax(0, 45fr); gap: 8px; padding: 8px 9px max(8px, env(safe-area-inset-bottom)); }
+  .workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 55fr) minmax(0, 45fr); gap: 6px; padding: 6px 8px 4px; }
   .app-shell[data-view="chat"] .workspace { grid-template-rows: minmax(0, 1fr); }
   .avatar-stage { border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line)); border-radius: 19px; }
   .stage-status { top: 8px; left: 9px; padding: 6px 9px; font-size: 8px; }
@@ -443,7 +443,7 @@ body { background: var(--page); }
   .suggestions { gap: 4px; }
   .suggestion { min-height: 34px; padding: 4px 8px; border-radius: 9px; font-size: 10px; }
   .suggestion-icon { font-size: 13px; }
-  .composer-area { margin-top: auto; padding: 6px 10px max(6px, env(safe-area-inset-bottom)); }
+  .composer-area { margin-top: auto; padding: 4px 8px 4px; }
   .composer { padding: 7px; }
   .composer-input-row textarea { font-size: 12px; }
   .composer-hint { font-size: 8px; }

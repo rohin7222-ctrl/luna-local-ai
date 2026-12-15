@@ -3,6 +3,7 @@ import { extractStreamingReaction, parseEmotionResponse } from "./src/ai/lunaEmo
 import { detectUserScript, normalizeUserText } from "./src/ai/textNormalizer.mjs";
 import { extractStreamingReply, readOllamaStream } from "./src/ai/ollamaStream.mjs";
 import { selectRecentMessages } from "./src/ai/chatContext.mjs";
+import { rerankFacts, solveDeterministicTool } from "./src/ai/ultraReasoning.mjs";
 import { initializeStudioControls } from "./src/ui/studioControls.js";
 
 (() => {
@@ -704,11 +705,12 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
           if (newsRes.ok) {
             const newsData = await newsRes.json();
             if (newsData.matches?.length) {
-              const lines = newsData.matches.map((m) =>
+              const topMatches = rerankFacts(normalizedQuery, newsData.matches, 3);
+              const lines = topMatches.map((m) =>
                 `- [${m.category} | ${m.fetchedDate}${m.isOld ? " OLD DATA" : " TODAY"}] ${m.title}: ${m.summary}`
               );
               newsContextBlock = newsData.hasOldOnly
-                ? `Local news memory (ONLY OLD DATA available — honestly tell the user this is old data from ${newsData.matches[0].fetchedDate}):\n${lines.join("\n")}`
+                ? `Local news memory (ONLY OLD DATA available — honestly tell the user this is old data from ${topMatches[0].fetchedDate}):\n${lines.join("\n")}`
                 : `Local news memory:\n${lines.join("\n")}`;
             } else {
               newsContextBlock = "No stored news found for this topic yet. Honestly admit you do not have fresh news for it yet and say it is queued for the next sync.";
@@ -801,6 +803,15 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
             // Fall back to direct visionModel response
           }
         }
+      }
+
+      const toolResult = solveDeterministicTool(userMessage.content);
+      const latestTurn = history[history.length - 1];
+      if (toolResult && latestTurn?.role === "user") {
+        latestTurn.content += `\n\n[${toolResult.fact} — use this exact verified result in your reply.]`;
+      }
+      if (tamilHint && latestTurn?.role === "user") {
+        latestTurn.content += `\n\n[${tamilHint}]`;
       }
 
       const systemContext = activeVisionModel
@@ -934,6 +945,45 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
       }
       if (pendingReplyFrame) cancelAnimationFrame(pendingReplyFrame);
       let parsedResponse = parseEmotionResponse(rawResponse, translations[state.language].noJsonReply, userMessage.content);
+      if (
+        state.aiMode === "high" &&
+        !useNativeAndroid &&
+        !toolResult &&
+        userMessage.content.length > 24 &&
+        parsedResponse.reply !== translations[state.language].noJsonReply &&
+        !controller.signal.aborted
+      ) {
+        try {
+          const verifyMessages = [
+            { role: "system", content: systemContext },
+            {
+              role: "user",
+              content: `Question: "${userMessage.content}"\nDraft reply: "${parsedResponse.reply}"\nCheck the draft reply for any factual, math, logic, or language mistake. Return ONLY the improved verified JSON reply.`
+            }
+          ];
+          const vRes = await fetch(ollamaApiUrl("/api/chat"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+              ...requestBody,
+              messages: verifyMessages,
+              stream: false,
+              options: { ...requestBody.options, temperature: 0.35, repeat_penalty: 1.15 }
+            })
+          });
+          if (vRes.ok) {
+            const vJson = await vRes.json();
+            const vText = vJson?.message?.content || "";
+            if (vText.trim()) {
+              const verified = parseEmotionResponse(vText, translations[state.language].noJsonReply, userMessage.content);
+              if (verified.reply !== translations[state.language].noJsonReply) parsedResponse = verified;
+            }
+          }
+        } catch {
+          // Keep original draft reply if verification fails
+        }
+      }
       const recentAssistantReplies = conversationMessages
         .filter((m) => m.role === "assistant" && m.content)
         .slice(-3)

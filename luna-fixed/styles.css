@@ -507,6 +507,47 @@ body { background: var(--page); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+.luna-modal-backdrop {
+  position: fixed; inset: 0; z-index: 60;
+  display: grid; place-items: center; padding: 20px;
+  background: rgb(6 5 14 / 68%);
+  backdrop-filter: blur(10px);
+  animation: studioSlideIn .16s ease both;
+}
+.luna-modal-backdrop[hidden] { display: none; }
+.luna-modal {
+  width: min(330px, 100%); padding: 20px 18px 16px;
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+  background: color-mix(in srgb, var(--panel) 96%, transparent);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 10%);
+  text-align: center;
+}
+.luna-modal-icon {
+  display: grid; place-items: center; width: 42px; height: 42px; margin: 0 auto 12px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--danger) 16%, var(--panel-raised));
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  color: var(--danger);
+}
+.luna-modal-icon svg { width: 20px; height: 20px; }
+.luna-modal h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; color: var(--ink); }
+.luna-modal p { margin: 0 0 16px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.luna-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.luna-modal-cancel, .luna-modal-confirm {
+  min-height: 38px; padding: 8px 12px; border-radius: 11px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  transition: transform .12s, background .15s, border-color .15s;
+}
+.luna-modal-cancel {
+  border: 1px solid var(--line); background: var(--panel-raised); color: var(--ink);
+}
+.luna-modal-confirm {
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, transparent);
+  background: linear-gradient(135deg, #dc2626, #ef4444); color: #ffffff;
+  box-shadow: 0 6px 16px rgb(220 38 38 / 28%);
+}
+.luna-modal-cancel:hover, .luna-modal-confirm:hover { transform: translateY(-1px); }
+
 .studio-time-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
 .studio-time-row input[type="time"] {
   flex: 1; min-width: 0; min-height: 34px; padding: 6px 9px; border-radius: 10px; border: 1px solid var(--line);

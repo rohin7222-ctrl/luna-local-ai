@@ -208,6 +208,19 @@
         </aside>
       </main>
     </div>
+    <div class="luna-modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" hidden>
+      <div class="luna-modal">
+        <div class="luna-modal-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"></path></svg>
+        </div>
+        <h3 id="confirm-modal-title">Clear conversation?</h3>
+        <p id="confirm-modal-desc">This will erase your current chat messages from this device.</p>
+        <div class="luna-modal-actions">
+          <button type="button" class="luna-modal-cancel" id="confirm-modal-cancel">Cancel</button>
+          <button type="button" class="luna-modal-confirm" id="confirm-modal-ok">Clear chat</button>
+        </div>
+      </div>
+    </div>
     <div id="sr-status" class="visually-hidden" role="status" aria-live="polite"></div>
   </body>
 </html>

@@ -1643,8 +1643,7 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
     updateVoiceControls();
   }
 
-  function clearChat() {
-    if ((!state.messages.length && !state.pendingAttachments.length) || !window.confirm(translations[state.language].clearConfirm)) return;
+  function performClearChat() {
     state.controller?.abort();
     stopSpeaking();
     state.messages = [];
@@ -1655,6 +1654,32 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
     renderMessages();
     animeAvatar.setEmotion("neutral");
     animeAvatar.setMood("Relax");
+  }
+
+  function clearChat() {
+    if (!state.messages.length && !state.pendingAttachments.length) return;
+    const modal = $("#confirm-modal");
+    const titleEl = $("#confirm-modal-title");
+    const descEl = $("#confirm-modal-desc");
+    const cancelBtn = $("#confirm-modal-cancel");
+    const okBtn = $("#confirm-modal-ok");
+    if (!modal || !okBtn || !cancelBtn) {
+      if (window.confirm(translations[state.language].clearConfirm)) performClearChat();
+      return;
+    }
+    if (titleEl) titleEl.textContent = state.language === "ta" ? "உரையாடலை அழிக்கவா?" : "Clear conversation?";
+    if (descEl) descEl.textContent = translations[state.language].clearConfirm;
+    cancelBtn.textContent = state.language === "ta" ? "ரத்து செய்" : "Cancel";
+    okBtn.textContent = translations[state.language].clearChat;
+    modal.hidden = false;
+
+    const closeModal = () => { modal.hidden = true; };
+    cancelBtn.onclick = closeModal;
+    modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+    okBtn.onclick = () => {
+      closeModal();
+      performClearChat();
+    };
   }
 
   $("#chat-form").addEventListener("submit", (event) => {

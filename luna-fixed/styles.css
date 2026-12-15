@@ -359,7 +359,7 @@ body { background: var(--page); }
 .studio-lang-switch { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
 .studio-lang-switch .language-button { width: 100%; min-height: 32px; font-size: 12px; font-weight: 600; }
 .studio-field { display: flex; min-width: 0; flex-direction: column; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 600; }
-.studio-field select, .studio-field input[type="url"] {
+.studio-field select, .studio-field input[type="url"], .studio-field input[type="password"], .studio-field input[type="text"] {
   width: 100%; min-height: 36px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--panel-raised); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer;
   transition: border-color .15s;

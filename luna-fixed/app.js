@@ -226,8 +226,114 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
     select.disabled = Boolean(state.controller);
   }
 
+  function getCloudApiConfig() {
+    try {
+      const saved = JSON.parse(safeStorage.get("luna-cloud-api-v1") || "{}");
+      if (saved.provider && saved.provider !== "local" && typeof saved.apiKey === "string" && saved.apiKey.trim()) {
+        return {
+          provider: saved.provider,
+          apiKey: saved.apiKey.trim(),
+          model: typeof saved.model === "string" ? saved.model.trim() : ""
+        };
+      }
+    } catch {}
+    return null;
+  }
+
+  async function callCloudApi(cloudCfg, history, maxTokens, temperature, signal) {
+    const systemMsg = history.find((m) => m.role === "system")?.content || "";
+    const chatTurns = history.filter((m) => m.role !== "system");
+    if (cloudCfg.provider === "gemini") {
+      const modelId = cloudCfg.model || "gemini-2.5-flash";
+      const contents = chatTurns.map((m) => {
+        const parts = [{ text: m.content || "" }];
+        if (Array.isArray(m.images)) {
+          for (const b64 of m.images) {
+            parts.push({ inlineData: { mimeType: "image/jpeg", data: b64 } });
+          }
+        }
+        return { role: m.role === "assistant" ? "model" : "user", parts };
+      });
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(cloudCfg.apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal,
+          body: JSON.stringify({
+            systemInstruction: systemMsg ? { parts: [{ text: systemMsg }] } : undefined,
+            contents,
+            generationConfig: {
+              maxOutputTokens: Math.max(200, maxTokens),
+              temperature,
+              responseMimeType: "application/json"
+            }
+          })
+        }
+      );
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        throw new Error(`Gemini API HTTP ${res.status}${errText ? `: ${errText.slice(0, 120)}` : ""}`);
+      }
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+    }
+
+    const key = cloudCfg.apiKey;
+    const isGroq = key.startsWith("gsk_");
+    const isOpenRouter = key.startsWith("sk-or-");
+    const endpoint = isGroq
+      ? "https://api.groq.com/openai/v1/chat/completions"
+      : isOpenRouter
+        ? "https://openrouter.ai/api/v1/chat/completions"
+        : "https://api.openai.com/v1/chat/completions";
+    const defaultModel = isGroq ? "llama-3.3-70b-versatile" : isOpenRouter ? "openai/gpt-4o-mini" : "gpt-4o-mini";
+    const messages = history.map((m) => {
+      if (Array.isArray(m.images) && m.images.length) {
+        return {
+          role: m.role,
+          content: [
+            { type: "text", text: m.content || "" },
+            ...m.images.map((b64) => ({ type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } }))
+          ]
+        };
+      }
+      return { role: m.role, content: m.content };
+    });
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${key}`
+      },
+      signal,
+      body: JSON.stringify({
+        model: cloudCfg.model || defaultModel,
+        messages,
+        max_tokens: Math.max(200, maxTokens),
+        temperature
+      })
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      throw new Error(`API HTTP ${res.status}${errText ? `: ${errText.slice(0, 120)}` : ""}`);
+    }
+    const data = await res.json();
+    return data?.choices?.[0]?.message?.content || "";
+  }
+
   async function checkModel() {
     if (document.hidden) return;
+    const cloudCfg = getCloudApiConfig();
+    if (cloudCfg) {
+      state.models = [{ name: `${cloudCfg.provider}:${cloudCfg.model || "api"}`, size: 0 }];
+      state.selectedModel = state.models[0].name;
+      state.ollamaOnline = true;
+      state.modelReady = true;
+      renderModelOptions();
+      setStatus("online", `${cloudCfg.provider.toUpperCase()} API ready`);
+      return;
+    }
     if (window.LunaAndroid?.getModelStatus) {
       try {
         const nativeSt = JSON.parse(window.LunaAndroid.getModelStatus());
@@ -887,7 +993,9 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
         });
       };
 
+      const cloudCfg = getCloudApiConfig();
       const useNativeAndroid = Boolean(
+        !cloudCfg &&
         window.LunaAndroid?.generateChat &&
         !activeVisionModel &&
         (() => {
@@ -896,7 +1004,16 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
       );
       const streamPlainText = hasImages || useNativeAndroid;
 
-      if (useNativeAndroid) {
+      if (cloudCfg) {
+        const cloudRaw = await callCloudApi(
+          cloudCfg,
+          history,
+          requestBody.options.num_predict,
+          requestBody.options.temperature,
+          controller.signal
+        );
+        rawResponse = cloudRaw;
+      } else if (useNativeAndroid) {
         const compactSystem = {
           role: "system",
           content: `You are Luna, a warm friendly companion. Reply directly in 1-2 short natural sentences (${replyInTamil ? "Tamil script" : replyInTanglish ? "Tanglish" : "English"}). Do NOT output JSON.`
@@ -1934,6 +2051,7 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
     animeAvatar.setEnabled(!document.hidden && !isChat);
   });
   window.addEventListener("luna-native-model-status", () => checkModel());
+  window.addEventListener("luna-cloud-api-change", () => checkModel());
   checkModel();
   window.setInterval(checkModel, 15000);
   document.addEventListener("visibilitychange", () => {

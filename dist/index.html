@@ -7,8 +7,8 @@
     <meta name="description" content="Luna is your private, bilingual personal assistant, powered by a local Qwen model.">
     <title>Luna — Personal Assistant</title>
     <link rel="icon" type="image/svg+xml" href="./assets/favicon-CCP3YPGQ.svg">
-    <script type="module" crossorigin src="./assets/index-9QT87y3a.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CIHe-K88.css">
+    <script type="module" crossorigin src="./assets/index-D7g5GczO.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BpDSMb52.css">
   </head>
   <body>
     <div class="app-shell">
@@ -203,6 +203,23 @@
               <p class="studio-section-title">Offline AI Model (.gguf)</p>
               <button type="button" class="studio-sync-button" id="pick-gguf-btn">Pick .gguf Model from Downloads</button>
               <p class="studio-sync-status" id="gguf-model-status">No .gguf model loaded yet</p>
+            </section>
+            <section class="studio-card" id="cloud-api-card">
+              <p class="studio-section-title">API Key (Optional · Online AI)</p>
+              <label class="studio-field"><span>AI Provider</span>
+                <select id="cloud-provider">
+                  <option value="local">Offline Local Only (Default)</option>
+                  <option value="gemini">Google Gemini API</option>
+                  <option value="openai">OpenAI / Groq / OpenRouter</option>
+                </select>
+              </label>
+              <label class="studio-field"><span>API Key</span>
+                <input id="cloud-api-key" type="password" autocomplete="off" placeholder="Paste your API key...">
+              </label>
+              <label class="studio-field"><span>Model ID (Optional)</span>
+                <input id="cloud-model-name" type="text" autocomplete="off" placeholder="e.g. gemini-2.5-flash">
+              </label>
+              <p class="studio-sync-status" id="cloud-api-status">Using offline local model</p>
             </section>
           </div>
         </aside>

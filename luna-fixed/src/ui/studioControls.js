@@ -250,6 +250,59 @@ export function initializeStudioControls(avatar, storage) {
     };
   }
 
+  const cloudKeyStorage = "luna-cloud-api-v1";
+  const cloudProviderEl = document.querySelector("#cloud-provider");
+  const cloudApiKeyEl = document.querySelector("#cloud-api-key");
+  const cloudModelEl = document.querySelector("#cloud-model-name");
+  const cloudStatusEl = document.querySelector("#cloud-api-status");
+
+  function readCloudConfig() {
+    try {
+      const saved = JSON.parse(storage.get(cloudKeyStorage) || "{}");
+      return {
+        provider: ["local", "gemini", "openai"].includes(saved.provider) ? saved.provider : "local",
+        apiKey: typeof saved.apiKey === "string" ? saved.apiKey : "",
+        model: typeof saved.model === "string" ? saved.model : ""
+      };
+    } catch {
+      return { provider: "local", apiKey: "", model: "" };
+    }
+  }
+
+  function syncCloudUi(cfg) {
+    if (cloudProviderEl) cloudProviderEl.value = cfg.provider;
+    if (cloudApiKeyEl && cloudApiKeyEl.value !== cfg.apiKey) cloudApiKeyEl.value = cfg.apiKey;
+    if (cloudModelEl) {
+      cloudModelEl.placeholder = cfg.provider === "gemini" ? "gemini-2.5-flash" : cfg.provider === "openai" ? "gpt-4o-mini / llama-3.3-70b-versatile" : "Not needed for offline";
+      if (cloudModelEl.value !== cfg.model) cloudModelEl.value = cfg.model;
+    }
+    if (cloudStatusEl) {
+      if (cfg.provider !== "local" && cfg.apiKey.trim()) {
+        cloudStatusEl.textContent = `Active: ${cfg.provider.toUpperCase()} API`;
+      } else if (cfg.provider !== "local") {
+        cloudStatusEl.textContent = "Paste an API key above to enable";
+      } else {
+        cloudStatusEl.textContent = "Using offline local model";
+      }
+    }
+  }
+
+  function saveCloudConfig() {
+    const cfg = {
+      provider: cloudProviderEl?.value || "local",
+      apiKey: (cloudApiKeyEl?.value || "").trim(),
+      model: (cloudModelEl?.value || "").trim()
+    };
+    storage.set(cloudKeyStorage, JSON.stringify(cfg));
+    syncCloudUi(cfg);
+    window.dispatchEvent(new CustomEvent("luna-cloud-api-change", { detail: cfg }));
+  }
+
+  syncCloudUi(readCloudConfig());
+  cloudProviderEl?.addEventListener("change", saveCloudConfig);
+  cloudApiKeyEl?.addEventListener("input", saveCloudConfig);
+  cloudModelEl?.addEventListener("input", saveCloudConfig);
+
   applySettings();
   return {
     getOllamaBaseUrl: () => "",

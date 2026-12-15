@@ -8,7 +8,9 @@ import android.provider.OpenableColumns
 import android.speech.tts.TextToSpeech
 import android.webkit.JavascriptInterface
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.getcapacitor.BridgeActivity
 import org.json.JSONArray
 import org.json.JSONObject
@@ -46,6 +48,12 @@ class MainActivity : BridgeActivity(), TextToSpeech.OnInitListener {
         window.statusBarColor = Color.parseColor("#0D0D17")
         @Suppress("DEPRECATION")
         window.navigationBarColor = Color.parseColor("#0D0D17")
+        val rootView = findViewById<android.view.View>(android.R.id.content)
+        ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
         tts = TextToSpeech(this, this)
         executor.execute {
             try {

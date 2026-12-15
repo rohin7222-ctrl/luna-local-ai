@@ -448,7 +448,7 @@ body { background: var(--page); }
   .suggestions { gap: 4px; }
   .suggestion { min-height: 34px; padding: 4px 8px; border-radius: 9px; font-size: 10px; }
   .suggestion-icon { font-size: 13px; }
-  .composer-area { margin-top: auto; padding: 6px 8px 8px; }
+  .composer-area { margin-top: auto; padding: 6px 8px max(12px, env(safe-area-inset-bottom)); }
   .composer { padding: 7px; }
   .composer-input-row textarea { font-size: 12px; }
   .composer-hint { font-size: 8px; }

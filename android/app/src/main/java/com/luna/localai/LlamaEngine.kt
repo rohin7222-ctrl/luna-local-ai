@@ -36,7 +36,7 @@ class LlamaEngine {
 
     fun isLoaded(): Boolean = handle != 0L
 
-    fun load(path: String, displayName: String, nCtx: Int = 1024): Boolean {
+    fun load(path: String, displayName: String, nCtx: Int = 512): Boolean {
         unload()
         val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 4)
         handle = nativeLoadModel(path, nCtx, threads)

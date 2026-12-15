@@ -865,7 +865,7 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
         if (pendingReplyFrame) return;
         pendingReplyFrame = requestAnimationFrame(() => {
           pendingReplyFrame = 0;
-          const partialReply = hasImages
+          const partialReply = streamPlainText
             ? rawResponse.replace(/<think\b[^>]*>[\s\S]*?(?:<\/think>|$)/gi, "").trimStart()
             : extractStreamingReply(rawResponse);
           const liveReaction = extractStreamingReaction(rawResponse, userMessage.content);
@@ -894,14 +894,15 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
           try { return JSON.parse(window.LunaAndroid.getModelStatus()).ready; } catch { return false; }
         })()
       );
+      const streamPlainText = hasImages || useNativeAndroid;
 
       if (useNativeAndroid) {
         const compactSystem = {
           role: "system",
-          content: `You are Luna, a warm friendly companion. Reply in 1-2 short natural sentences (${replyInTamil ? "Tamil script" : replyInTanglish ? "Tanglish" : "English"}).`
+          content: `You are Luna, a warm friendly companion. Reply directly in 1-2 short natural sentences (${replyInTamil ? "Tamil script" : replyInTanglish ? "Tanglish" : "English"}). Do NOT output JSON.`
         };
         const compactHistory = [compactSystem, ...history.slice(1).slice(-2)];
-        const mobileMaxTokens = Math.min(requestBody.options.num_predict, effectiveAiMode === "high" ? 96 : 64);
+        const mobileMaxTokens = effectiveAiMode === "high" ? 88 : effectiveAiMode === "medium" ? 64 : 48;
         await new Promise((resolve, reject) => {
           let settled = false;
           const finish = (err) => {
@@ -1355,6 +1356,35 @@ import { initializeStudioControls } from "./src/ui/studioControls.js";
       if (!cleaned || activeSpeech !== session || abortController.signal.aborted) return;
       queuedAny = true;
       const chunkLang = /[\u0B80-\u0BFF]/.test(cleaned) ? "ta" : language;
+      if (window.LunaAndroid?.speak) {
+        playbackChain = playbackChain.then(() => new Promise((resolve) => {
+          if (activeSpeech !== session || abortController.signal.aborted) {
+            resolve();
+            return;
+          }
+          let done = false;
+          const finishTts = () => {
+            if (done) return;
+            done = true;
+            window.__lunaTtsDone = null;
+            animeAvatar.speakLipSync(false);
+            resolve();
+          };
+          const timer = window.setTimeout(finishTts, Math.min(12000, Math.max(2500, cleaned.length * 95)));
+          window.__lunaTtsDone = () => {
+            clearTimeout(timer);
+            finishTts();
+          };
+          animeAvatar.speakLipSync(0.52);
+          updateVoiceControls();
+          const ok = window.LunaAndroid.speak(cleaned, chunkLang);
+          if (!ok) {
+            clearTimeout(timer);
+            finishTts();
+          }
+        }));
+        return;
+      }
       const audioPromise = fetch("./api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

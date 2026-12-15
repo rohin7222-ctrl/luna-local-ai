@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.OpenableColumns
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.webkit.JavascriptInterface
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
@@ -67,6 +68,23 @@ class MainActivity : BridgeActivity(), TextToSpeech.OnInitListener {
 
     override fun onInit(status: Int) {
         ttsReady = (status == TextToSpeech.SUCCESS)
+        if (ttsReady) {
+            tts?.setPitch(1.06f)
+            tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) {}
+                override fun onDone(utteranceId: String?) {
+                    runOnUiThread {
+                        bridge?.webView?.evaluateJavascript("window.__lunaTtsDone && window.__lunaTtsDone();", null)
+                    }
+                }
+                @Deprecated("Deprecated in Java")
+                override fun onError(utteranceId: String?) {
+                    runOnUiThread {
+                        bridge?.webView?.evaluateJavascript("window.__lunaTtsDone && window.__lunaTtsDone();", null)
+                    }
+                }
+            })
+        }
     }
 
     override fun onDestroy() {
@@ -217,8 +235,11 @@ class MainActivity : BridgeActivity(), TextToSpeech.OnInitListener {
         fun speak(text: String, languageCode: String): Boolean {
             if (!ttsReady || text.isBlank()) return false
             val locale = if (languageCode == "ta") Locale("ta", "IN") else Locale.US
-            tts?.language = locale
-            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "luna-utterance")
+            val res = tts?.setLanguage(locale)
+            if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                tts?.language = Locale.US
+            }
+            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "luna-utterance-${System.currentTimeMillis()}")
             return true
         }
 

@@ -457,6 +457,7 @@ function createClockFaceTexture() {
 function createWallClock(group, x, y, z) {
   const clockGroup = new THREE.Group();
   clockGroup.position.set(x, y, z);
+  clockGroup.scale.setScalar(0.86);
 
   const rim = new THREE.Mesh(
     new THREE.CylinderGeometry(0.21, 0.21, 0.036, 32),
@@ -594,7 +595,6 @@ function createRoomShell(group) {
   createRealisticBed(group, -1.8, 1.55);
   createRealisticCupboard(group, -1.78, 0.38);
   const wallClock = createWallClock(group, 1.19, 2.04, 0.09);
-  wallClock.group.scale.setScalar(0.86);
 
   const cord = new THREE.Mesh(
     new THREE.CylinderGeometry(0.008, 0.008, 0.35, 8),

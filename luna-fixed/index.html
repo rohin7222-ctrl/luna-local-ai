@@ -28,6 +28,9 @@
           <button type="button" class="icon-button stage-toggle" id="stage-toggle" aria-label="Switch to chat-only mode" title="Switch 3D stage and chat view">
             <span data-i18n="stage3d">3D</span>
           </button>
+          <button type="button" class="icon-button" id="clear-chat" aria-label="Clear chat" title="Clear chat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"></path></svg>
+          </button>
           <button type="button" class="icon-button" id="studio-toggle" aria-label="Open 3D studio settings" title="Settings">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg>
           </button>
@@ -151,10 +154,6 @@
                 </div>
               </div>
             </form>
-            <div class="below-composer">
-              <p class="fine-print" data-i18n="finePrint">A local model can make mistakes. Check important information.</p>
-              <button type="button" class="clear-button" id="clear-chat" data-i18n="clearChat">Clear chat</button>
-            </div>
           </section>
         </div>
         <aside class="studio-drawer" id="studio-drawer" aria-label="3D Studio & Settings" hidden>

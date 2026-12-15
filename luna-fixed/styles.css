@@ -428,8 +428,13 @@ body { background: var(--page); }
   .icon-button { width: 31px; height: 31px; }
   .stage-toggle { min-width: 36px; width: auto; padding-inline: 8px; }
   .language-button { min-width: 30px; min-height: 25px; padding-inline: 6px; }
-  .workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 55fr) minmax(0, 45fr); gap: 6px; padding: 6px 8px 4px; }
-  .app-shell[data-view="chat"] .workspace { grid-template-rows: minmax(0, 1fr); }
+  .workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 55fr) minmax(0, 45fr); gap: 6px; padding: 6px 8px 6px; }
+  .app-shell[data-view="chat"] .workspace { grid-template-rows: minmax(0, 1fr); padding: 4px 6px 6px; }
+  .app-shell[data-view="chat"] .chat-panel { border: 0; border-radius: 0; background: transparent; }
+  .app-shell[data-view="chat"] .welcome-orbit { display: grid; width: 84px; height: 84px; margin-bottom: 10px; }
+  .app-shell[data-view="chat"] .orbit-core { width: 44px; height: 44px; }
+  .app-shell[data-view="chat"] .welcome { justify-content: center; gap: 6px; padding: 12px 6px; }
+  .app-shell[data-view="chat"] .suggestion { min-height: 44px; padding: 10px 12px; border-radius: 14px; font-size: 12px; }
   .avatar-stage { border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line)); border-radius: 19px; }
   .stage-status { top: 8px; left: 9px; padding: 6px 9px; font-size: 8px; }
   .stage-caption { right: 10px; bottom: 9px; left: 10px; font-size: 7px; letter-spacing: 1px; }
@@ -443,7 +448,7 @@ body { background: var(--page); }
   .suggestions { gap: 4px; }
   .suggestion { min-height: 34px; padding: 4px 8px; border-radius: 9px; font-size: 10px; }
   .suggestion-icon { font-size: 13px; }
-  .composer-area { margin-top: auto; padding: 4px 8px 4px; }
+  .composer-area { margin-top: auto; padding: 6px 8px 8px; }
   .composer { padding: 7px; }
   .composer-input-row textarea { font-size: 12px; }
   .composer-hint { font-size: 8px; }

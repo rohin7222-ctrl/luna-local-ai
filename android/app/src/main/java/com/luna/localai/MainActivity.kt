@@ -51,8 +51,9 @@ class MainActivity : BridgeActivity(), TextToSpeech.OnInitListener {
         window.navigationBarColor = Color.parseColor("#0D0D17")
         val rootView = findViewById<android.view.View>(android.R.id.content)
         ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            val sys = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+            view.setPadding(sys.left, sys.top, sys.right, if (imeVisible) 0 else sys.bottom)
             insets
         }
         tts = TextToSpeech(this, this)

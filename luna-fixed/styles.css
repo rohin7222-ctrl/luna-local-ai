@@ -449,6 +449,11 @@ body { background: var(--page); }
   .suggestion { min-height: 34px; padding: 4px 8px; border-radius: 9px; font-size: 10px; }
   .suggestion-icon { font-size: 13px; }
   .composer-area { margin-top: auto; padding: 6px 8px max(12px, env(safe-area-inset-bottom)); }
+  @media (max-height: 520px) {
+    .avatar-stage { display: none; }
+    .workspace { grid-template-rows: minmax(0, 1fr); }
+    .welcome-orbit { display: none; }
+  }
   .composer { padding: 7px; }
   .composer-input-row textarea { font-size: 12px; }
   .composer-hint { font-size: 8px; }
